@@ -1,0 +1,5 @@
+1. Tạo môi trường Python với conda
+2. Mô hình hóa LiteBoard DSL thật bằng Pydantic v2 (dashboard.py)
+
+	
+3. D:\Conda\envs\gendsbcontext\python.exe -m pip list

@@ -1,0 +1,207 @@
+{
+  "schema_version": 1,
+  "timewindow": {
+    "mode": "relative",
+    "last": "30d",
+    "aggregation": {
+      "function": "none",
+      "interval": "1m"
+    }
+  },
+  "aliases": {
+    "spindles": {
+      "type": "profile",
+      "device_profile_id": "01a2553b-823e-7381-b55a-5776b2b1ebea"
+    },
+    "spindle01": {
+      "type": "device",
+      "device_id": "01a2553b-8257-725d-b45f-5b90056126f8"
+    },
+    "compressors": {
+      "type": "profile",
+      "device_profile_id": "01a2553b-824e-718b-97e6-2a289c005dad"
+    }
+  },
+  "widgets": [
+    {
+      "id": "w_live_custom_gauge",
+      "type": "custom",
+      "title": "Temperature gauge (custom)",
+      "layout": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 8
+      },
+      "timewindow": null,
+      "series": [
+        {
+          "label": "Temperature",
+          "inputs": {
+            "v": {
+              "alias": "spindle01",
+              "key": "temperature"
+            }
+          },
+          "expr": "v"
+        }
+      ],
+      "settings": {
+        "data": "latest",
+        "libraries": [
+          "echarts"
+        ],
+        "html": "<div id=\"chart\"></div>",
+        "css": "html, body, #chart { height: 100%; margin: 0; }",
+        "js": "const chart = echarts.init(document.getElementById('chart'));\nliteboard.onData((data) => {\n  const cell = data.cells[0];\n  chart.setOption({ series: [{ type: 'gauge', min: 0, max: 100, detail: { formatter: '{value} °C' }, data: [{ value: cell ? cell.value : 0 }] }] });\n});\nwindow.addEventListener('resize', () => chart.resize());"
+      }
+    },
+    {
+      "id": "w_live_custom_trend",
+      "type": "custom",
+      "title": "Temperature and load trend (custom)",
+      "layout": {
+        "x": 8,
+        "y": 0,
+        "w": 16,
+        "h": 8
+      },
+      "timewindow": null,
+      "series": [
+        {
+          "label": "Temperature (°C)",
+          "inputs": {
+            "v": {
+              "alias": "spindle01",
+              "key": "temperature"
+            }
+          },
+          "expr": "v"
+        },
+        {
+          "label": "Load (%)",
+          "inputs": {
+            "v": {
+              "alias": "spindle01",
+              "key": "load"
+            }
+          },
+          "expr": "v"
+        }
+      ],
+      "settings": {
+        "data": "series",
+        "libraries": [
+          "echarts"
+        ],
+        "html": "<div id=\"chart\"></div>",
+        "css": "html, body, #chart { height: 100%; margin: 0; }",
+        "js": "const chart = echarts.init(document.getElementById('chart'));\nliteboard.onData((data) => {\n  chart.setOption({\n    tooltip: { trigger: 'axis' },\n    legend: { top: 0 },\n    grid: { top: 36, left: 40, right: 16, bottom: 24 },\n    xAxis: { type: 'time' },\n    yAxis: { type: 'value' },\n    series: data.lines.map(line => ({ name: line.label, type: 'line', showSymbol: false, data: line.points })),\n  }, true);\n});\nwindow.addEventListener('resize', () => chart.resize());"
+      }
+    },
+    {
+      "id": "w_live_spindles",
+      "type": "table",
+      "title": "All spindles (latest)",
+      "layout": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "timewindow": null,
+      "series": [
+        {
+          "label": "Temperature",
+          "inputs": {
+            "v": {
+              "alias": "spindles",
+              "key": "temperature"
+            }
+          },
+          "expr": "v"
+        },
+        {
+          "label": "Speed",
+          "inputs": {
+            "v": {
+              "alias": "spindles",
+              "key": "rpm"
+            }
+          },
+          "expr": "v"
+        },
+        {
+          "label": "Vibration",
+          "inputs": {
+            "v": {
+              "alias": "spindles",
+              "key": "vibration"
+            }
+          },
+          "expr": "v"
+        }
+      ],
+      "settings": {
+        "page_size": 10
+      }
+    },
+    {
+      "id": "w_live_compressors",
+      "type": "table",
+      "title": "Air compressors (latest)",
+      "layout": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "timewindow": null,
+      "series": [
+        {
+          "label": "Pressure (bar)",
+          "inputs": {
+            "v": {
+              "alias": "compressors",
+              "key": "pressure"
+            }
+          },
+          "expr": "v"
+        },
+        {
+          "label": "Pressure (psi)",
+          "inputs": {
+            "v": {
+              "alias": "compressors",
+              "key": "pressure"
+            }
+          },
+          "expr": "round(v * 14.5038, 1)"
+        },
+        {
+          "label": "Power (kW)",
+          "inputs": {
+            "v": {
+              "alias": "compressors",
+              "key": "power"
+            }
+          },
+          "expr": "v"
+        },
+        {
+          "label": "Temperature",
+          "inputs": {
+            "v": {
+              "alias": "compressors",
+              "key": "temperature"
+            }
+          },
+          "expr": "v"
+        }
+      ],
+      "settings": {
+        "page_size": 10
+      }
+    }
+  ]
+}

@@ -1,0 +1,379 @@
+{
+  "$defs": {
+    "AggregationConfig": {
+      "additionalProperties": false,
+      "description": "Time-series aggregation settings inside a dashboard or widget timewindow.",
+      "properties": {
+        "function": {
+          "default": "none",
+          "enum": [
+            "none",
+            "avg",
+            "min",
+            "max",
+            "sum",
+            "count"
+          ],
+          "title": "Function",
+          "type": "string"
+        },
+        "interval": {
+          "default": "1m",
+          "minLength": 2,
+          "title": "Interval",
+          "type": "string"
+        }
+      },
+      "title": "AggregationConfig",
+      "type": "object"
+    },
+    "CustomWidgetSettings": {
+      "additionalProperties": false,
+      "description": "Settings payload for `type == 'custom'` widgets (HTML/CSS/JS + ECharts).",
+      "properties": {
+        "data": {
+          "enum": [
+            "latest",
+            "series"
+          ],
+          "title": "Data",
+          "type": "string"
+        },
+        "libraries": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Libraries",
+          "type": "array"
+        },
+        "html": {
+          "minLength": 1,
+          "title": "Html",
+          "type": "string"
+        },
+        "css": {
+          "default": "",
+          "title": "Css",
+          "type": "string"
+        },
+        "js": {
+          "minLength": 1,
+          "title": "Js",
+          "type": "string"
+        }
+      },
+      "required": [
+        "data",
+        "html",
+        "js"
+      ],
+      "title": "CustomWidgetSettings",
+      "type": "object"
+    },
+    "DeviceAliasTarget": {
+      "additionalProperties": false,
+      "description": "Alias pointing to a single device UUID.",
+      "properties": {
+        "type": {
+          "const": "device",
+          "default": "device",
+          "title": "Type",
+          "type": "string"
+        },
+        "device_id": {
+          "minLength": 1,
+          "title": "Device Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "device_id"
+      ],
+      "title": "DeviceAliasTarget",
+      "type": "object"
+    },
+    "LiteBoardWidget": {
+      "additionalProperties": false,
+      "description": "Single widget definition in the LiteBoard Dashboard DSL.",
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "custom",
+            "table"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "layout": {
+          "$ref": "#/$defs/WidgetLayout"
+        },
+        "timewindow": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TimewindowConfig"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "series": {
+          "items": {
+            "$ref": "#/$defs/WidgetSeries"
+          },
+          "minItems": 1,
+          "title": "Series",
+          "type": "array"
+        },
+        "settings": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CustomWidgetSettings"
+            },
+            {
+              "$ref": "#/$defs/TableWidgetSettings"
+            }
+          ],
+          "title": "Settings"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "title",
+        "layout",
+        "series",
+        "settings"
+      ],
+      "title": "LiteBoardWidget",
+      "type": "object"
+    },
+    "ProfileAliasTarget": {
+      "additionalProperties": false,
+      "description": "Alias pointing to a device profile UUID (multi-device scope).",
+      "properties": {
+        "type": {
+          "const": "profile",
+          "default": "profile",
+          "title": "Type",
+          "type": "string"
+        },
+        "device_profile_id": {
+          "minLength": 1,
+          "title": "Device Profile Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "device_profile_id"
+      ],
+      "title": "ProfileAliasTarget",
+      "type": "object"
+    },
+    "SeriesInputRef": {
+      "additionalProperties": false,
+      "description": "Binding between a variable name in `expr` and an (alias, telemetry key) pair.",
+      "properties": {
+        "alias": {
+          "minLength": 1,
+          "title": "Alias",
+          "type": "string"
+        },
+        "key": {
+          "minLength": 1,
+          "title": "Key",
+          "type": "string"
+        }
+      },
+      "required": [
+        "alias",
+        "key"
+      ],
+      "title": "SeriesInputRef",
+      "type": "object"
+    },
+    "TableWidgetSettings": {
+      "additionalProperties": false,
+      "description": "Settings payload for `type == 'table'` widgets.",
+      "properties": {
+        "page_size": {
+          "default": 10,
+          "maximum": 100,
+          "minimum": 1,
+          "title": "Page Size",
+          "type": "integer"
+        }
+      },
+      "title": "TableWidgetSettings",
+      "type": "object"
+    },
+    "TimewindowConfig": {
+      "additionalProperties": false,
+      "description": "Dashboard or widget-level timewindow specification.",
+      "properties": {
+        "mode": {
+          "default": "relative",
+          "enum": [
+            "relative",
+            "fixed"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "last": {
+          "default": "24h",
+          "enum": [
+            "15m",
+            "1h",
+            "6h",
+            "24h",
+            "7d",
+            "30d"
+          ],
+          "title": "Last",
+          "type": "string"
+        },
+        "aggregation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AggregationConfig"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "TimewindowConfig",
+      "type": "object"
+    },
+    "WidgetLayout": {
+      "additionalProperties": false,
+      "description": "Position and size on LiteBoard's 24-column responsive grid.",
+      "properties": {
+        "x": {
+          "exclusiveMaximum": 24,
+          "minimum": 0,
+          "title": "X",
+          "type": "integer"
+        },
+        "y": {
+          "minimum": 0,
+          "title": "Y",
+          "type": "integer"
+        },
+        "w": {
+          "maximum": 24,
+          "minimum": 1,
+          "title": "W",
+          "type": "integer"
+        },
+        "h": {
+          "minimum": 1,
+          "title": "H",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "title": "WidgetLayout",
+      "type": "object"
+    },
+    "WidgetSeries": {
+      "additionalProperties": false,
+      "description": "One data series or table column rendered by a widget.",
+      "properties": {
+        "label": {
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "inputs": {
+          "additionalProperties": {
+            "$ref": "#/$defs/SeriesInputRef"
+          },
+          "minProperties": 1,
+          "title": "Inputs",
+          "type": "object"
+        },
+        "expr": {
+          "minLength": 1,
+          "title": "Expr",
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "inputs",
+        "expr"
+      ],
+      "title": "WidgetSeries",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Top-level LiteBoard Dashboard JSON DSL contract (schema_version = 1).",
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "timewindow": {
+      "$ref": "#/$defs/TimewindowConfig"
+    },
+    "aliases": {
+      "additionalProperties": {
+        "discriminator": {
+          "mapping": {
+            "device": "#/$defs/DeviceAliasTarget",
+            "profile": "#/$defs/ProfileAliasTarget"
+          },
+          "propertyName": "type"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/ProfileAliasTarget"
+          },
+          {
+            "$ref": "#/$defs/DeviceAliasTarget"
+          }
+        ]
+      },
+      "title": "Aliases",
+      "type": "object"
+    },
+    "widgets": {
+      "items": {
+        "$ref": "#/$defs/LiteBoardWidget"
+      },
+      "minItems": 1,
+      "title": "Widgets",
+      "type": "array"
+    }
+  },
+  "required": [
+    "timewindow",
+    "aliases",
+    "widgets"
+  ],
+  "title": "LiteBoardDashboard",
+  "type": "object"
+}
